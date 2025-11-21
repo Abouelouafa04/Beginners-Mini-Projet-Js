@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion d'Équipe Sportive</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        button {
+            background-color: blue;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        tr.selected {
+            background-color: lightgreen;
+        }
+        #formulaire {
+            display: none;
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+        }
+        .erreur {
+            color: red;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Gestion des Joueurs</h1>
+    
+    <button id="btnAjouter">Ajouter un joueur</button>
+    
+    <div id="formulaire">
+        <h2>Nouveau Joueur</h2>
+        <div>
+            <label for="code">Code joueur:</label>
+            <input type="number" id="code" required>
+            <span class="erreur" id="erreurCode"></span>
+        </div>
+        <div>
+            <label for="nom">Nom:</label>
+            <input type="text" id="nom" required>
+            <span class="erreur" id="erreurNom"></span>
+        </div>
+        <div>
+            <label for="prenom">Prénom:</label>
+            <input type="text" id="prenom" required>
+            <span class="erreur" id="erreurPrenom"></span>
+        </div>
+        <div>
+            <label for="numero">Numéro:</label>
+            <input type="number" id="numero" required>
+            <span class="erreur" id="erreurNumero"></span>
+        </div>
+        <div>
+            <label for="equipe">Équipe:</label>
+            <input type="text" id="equipe" required>
+            <span class="erreur" id="erreurEquipe"></span>
+        </div>
+        
+        <button id="btnSauvegarder">Sauvegarder</button>
+        <button id="btnAnnuler">Annuler</button>
+        <button id="btnVider">Vider</button>
+    </div>
+    
+    <h2>Liste des Joueurs</h2>
+    <table id="tableJoueurs">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Numéro</th>
+                <th>Équipe</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    
+    <button id="btnSupprimer">Supprimer</button>
+    <button id="btnMatchs">Afficher les matchs</button>
+    
+    <div id="listeMatchs"></div>
+
+    <script>
+        // Classe Joueur
+class Joueur {
+    constructor(code, nom, prenom, numero, equipe) {
+        this.code = code;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.numero = numero;
+        this.equipe = equipe;
+    }
+}
+
+// Données initiales
+let joueurs = [
+    new Joueur(1, "Bouly", "Sambou", 20, "WAC"),
+    new Joueur(2, "Hamza", "Hannouri", 19, "FUS"),
+    new Joueur(3, "Diney", "Borges", 23, "ASFAR")
+];
+
+// Variables
+let selectedRow = null;
+
+// Au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    afficherJoueurs();
+    
+    // Événements
+    document.getElementById('btnAjouter').addEventListener('click', function() {
+        document.getElementById('formulaire').style.display = 'block';
+    });
+    
+    document.getElementById('btnAnnuler').addEventListener('click', function() {
+        document.getElementById('formulaire').style.display = 'none';
+    });
+    
+    document.getElementById('btnVider').addEventListener('click', function() {
+        document.getElementById('code').value = '';
+        document.getElementById('nom').value = '';
+        document.getElementById('prenom').value = '';
+        document.getElementById('numero').value = '';
+        document.getElementById('equipe').value = '';
+    });
+    
+    document.getElementById('btnSauvegarder').addEventListener('click', ajouterJoueur);
+    document.getElementById('btnSupprimer').addEventListener('click', supprimerJoueur);
+    document.getElementById('btnMatchs').addEventListener('click', afficherMatchs);
+    
+    // Sélection de ligne
+    document.getElementById('tableJoueurs').addEventListener('click', function(e) {
+        if (e.target.tagName === 'TD') {
+            // Retirer la sélection précédente
+            if (selectedRow) {
+                selectedRow.classList.remove('selected');
+            }
+            
+            // Sélectionner la nouvelle ligne
+            selectedRow = e.target.parentElement;
+            selectedRow.classList.add('selected');
+        }
+    });
+});
+
+// Afficher les joueurs dans le tableau
+function afficherJoueurs() {
+    const tbody = document.querySelector('#tableJoueurs tbody');
+    tbody.innerHTML = '';
+    
+    joueurs.forEach(joueur => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${joueur.code}</td>
+            <td>${joueur.nom}</td>
+            <td>${joueur.prenom}</td>
+            <td>${joueur.numero}</td>
+            <td>${joueur.equipe}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Ajouter un joueur
+function ajouterJoueur() {
+    // Récupérer les valeurs
+    const code = document.getElementById('code').value;
+    const nom = document.getElementById('nom').value;
+    const prenom = document.getElementById('prenom').value;
+    const numero = document.getElementById('numero').value;
+    const equipe = document.getElementById('equipe').value;
+    
+    // Validation simple
+    let valide = true;
+    
+    // Réinitialiser les messages d'erreur
+    document.querySelectorAll('.erreur').forEach(el => el.textContent = '');
+    
+    // Vérifier que tous les champs sont remplis
+    if (!code) {
+        document.getElementById('erreurCode').textContent = 'Le code est obligatoire';
+        valide = false;
+    }
+    if (!nom) {
+        document.getElementById('erreurNom').textContent = 'Le nom est obligatoire';
+        valide = false;
+    }
+    if (!prenom) {
+        document.getElementById('erreurPrenom').textContent = 'Le prénom est obligatoire';
+        valide = false;
+    }
+    if (!numero) {
+        document.getElementById('erreurNumero').textContent = 'Le numéro est obligatoire';
+        valide = false;
+    }
+    if (!equipe) {
+        document.getElementById('erreurEquipe').textContent = 'L\'équipe est obligatoire';
+        valide = false;
+    }
+    
+    // Vérifier l'unicité du code et du numéro
+    if (joueurs.some(j => j.code == code)) {
+        document.getElementById('erreurCode').textContent = 'Ce code existe déjà';
+        valide = false;
+    }
+    if (joueurs.some(j => j.numero == numero)) {
+        document.getElementById('erreurNumero').textContent = 'Ce numéro existe déjà';
+        valide = false;
+    }
+    
+    // Vérifier que le nom et prénom ne contiennent que des lettres
+    if (nom && !/^[a-zA-Z]+$/.test(nom)) {
+        document.getElementById('erreurNom').textContent = 'Le nom doit contenir seulement des lettres';
+        valide = false;
+    }
+    if (prenom && !/^[a-zA-Z]+$/.test(prenom)) {
+        document.getElementById('erreurPrenom').textContent = 'Le prénom doit contenir seulement des lettres';
+        valide = false;
+    }
+    
+    if (!valide) return;
+    
+    // Ajouter le nouveau joueur
+    const nouveauJoueur = new Joueur(parseInt(code), nom, prenom, parseInt(numero), equipe);
+    joueurs.push(nouveauJoueur);
+    
+    // Mettre à jour l'affichage
+    afficherJoueurs();
+    
+    // Cacher le formulaire et vider les champs
+    document.getElementById('formulaire').style.display = 'none';
+    document.getElementById('btnVider').click();
+}
+
+// Supprimer un joueur
+function supprimerJoueur() {
+    if (!selectedRow) {
+        alert('Veuillez sélectionner un joueur à supprimer');
+        return;
+    }
+    
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce joueur ?')) {
+        return;
+    }
+    
+    // Trouver l'index du joueur sélectionné
+    const code = selectedRow.cells[0].textContent;
+    const index = joueurs.findIndex(j => j.code == code);
+    
+    if (index !== -1) {
+        joueurs.splice(index, 1);
+        afficherJoueurs();
+        selectedRow = null;
+    }
+}
+
+// Afficher les matchs (simulation d'API)
+function afficherMatchs() {
+    const matchs = [
+        {id: 2214162, match: "WAC vs MAT", date: "29/05/2023", heure: "20:00"},
+        {id: 2214161, match: "FUS vs ASEAR", date: "29/05/2023", heure: "20:00"},
+        {id: 2214160, match: "IRT vs RCA", date: "21/05/2023", heure: "20:00"}
+    ];
+    
+    let html = '<h2>Matchs de la semaine</h2><ul>';
+    matchs.forEach(m => {
+        html += `<li>${m.match} - ${m.date} à ${m.heure}</li>`;
+    });
+    html += '</ul>';
+    
+    document.getElementById('listeMatchs').innerHTML = html;
+}
+    </script>
+</body>
+</html>

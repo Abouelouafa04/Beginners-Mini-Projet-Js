@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 40px;
+        }
+        form#formInscription {
+            background: #fff;
+            padding: 24px 32px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            max-width: 400px;
+            margin: 0 auto 32px auto;
+        }
+        form#formInscription h1 {
+            text-align: center;
+            color: #2d6cdf;
+            margin-bottom: 20px;
+        }
+        form#formInscription input {
+            width: 100%;
+            padding: 10px 12px;
+            margin: 8px 0;
+            border: 1px solid #d0d0d0;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border 0.2s;
+        }
+        form#formInscription input:focus {
+            border: 1.5px solid #2d6cdf;
+            outline: none;
+        }
+        form#formInscription button {
+            padding: 10px 18px;
+            margin: 8px 4px 0 0;
+            border: none;
+            border-radius: 5px;
+            background: #2d6cdf;
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        form#formInscription button[type="reset"] {
+            background: #e0e0e0;
+            color: #333;
+        }
+        form#formInscription button:hover {
+            background: #1a4fa0;
+        }
+        #tablePersonnes {
+            width: 90%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #tablePersonnes th, #tablePersonnes td {
+            padding: 12px 16px;
+            text-align: center;
+        }
+        #tablePersonnes th {
+            background: #2d6cdf;
+            color: #fff;
+            font-weight: 600;
+        }
+        #tablePersonnes tr:nth-child(even) {
+            background: #f2f6fc;
+        }
+        #tablePersonnes tr:hover {
+            background: #e6f0ff;
+        }
+        #tablePersonnes button {
+            padding: 5px 12px;
+            border: none;
+            border-radius: 4px;
+            background: #2d6cdf;
+            color: #fff;
+            cursor: pointer;
+            margin: 0 2px;
+            font-size: 0.95em;
+            transition: background 0.2s;
+        }
+        #tablePersonnes button:hover {
+            background: #1a4fa0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Formulaire d'inscription -->
+    <form id="formInscription">
+        <legend>Formulaire</legend>
+        <input type="number" id="cin" placeholder="CIN" required><br>
+        <input type="text" id="nomPrenom" placeholder="Nom et Prénom" required><br>
+        <input type="tel" id="tel" placeholder="Téléphone" required><br>
+        <input type="email" id="email" placeholder="Email" required><br>
+        <input type="password" id="mdp" placeholder="Mot de passe" required><br>
+        <input type="text" id="activite" placeholder="Activité sportive" required><br>  
+        
+        <button type="submit" id="btnInscrire">S'inscrire</button>
+        <button type="button" id="btnModifier" style="display:none;">Modifier</button>
+        <button type="reset" id="btnAnnuler">Annuler</button>
+    </form>
+
+    <!-- Tableau des inscrits -->
+    <table border="1" id="tablePersonnes">
+        <thead>
+            <tr>
+                <th>CIN</th>
+                <th>Nom et Prénom</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Activité</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+<script>
+    // Classe Personne
+    class Personne {
+        constructor(cin, nomPrenom, tel, email, mdp, activite) {
+            this.cin = cin;
+            this.nomPrenom = nomPrenom;
+            this.tel = tel;
+            this.email = email;
+            this.mdp = mdp;
+            this.activite = activite;
+        }
+    }
+
+    let personnes = [];
+    let indexEdition = null;
+
+    // Affichage du tableau
+    function afficherPersonnes() {
+        const tbody = document.querySelector("#tablePersonnes tbody");
+        tbody.innerHTML = "";
+        personnes.forEach((p, index) => {
+            let tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${p.cin}</td>
+                <td>${p.nomPrenom}</td>
+                <td>${p.tel}</td>
+                <td>${p.email}</td>
+                <td>${p.activite}</td>
+                <td>
+                    <button type="button" onclick="editerPersonne(${index})">Editer</button>
+                    <button type="button" onclick="supprimerPersonne(${index})">Supprimer</button>
+                </td>
+            `;
+            tbody.appendChild(tr); // Ajout de la ligne au tableau et affichage
+        });
+    }
+
+    // Ajouter une personne
+    document.getElementById("formInscription").onsubmit = function(e) {
+        e.preventDefault();
+        const cin = document.getElementById("cin").value;
+        const nomPrenom = document.getElementById("nomPrenom").value;
+        const tel = document.getElementById("tel").value;
+        const email = document.getElementById("email").value;
+        const mdp = document.getElementById("mdp").value;
+        const activite = document.getElementById("activite").value;
+
+        if (indexEdition === null) {
+            // Ajout
+            const p = new Personne(cin, nomPrenom, tel, email, mdp, activite);
+            personnes.push(p);
+        } else {
+            // Modification
+            personnes[indexEdition] = new Personne(cin, nomPrenom, tel, email, mdp, activite);
+            indexEdition = null;
+            document.getElementById("btnInscrire").style.display = "inline";
+            document.getElementById("btnModifier").style.display = "none";
+        }
+        this.reset();
+        afficherPersonnes();
+    };
+
+
+    // Supprimer une personne
+    window.supprimerPersonne = function(index) {
+        if (confirm("Voulez-vous vraiment supprimer cette personne ?")) {
+            personnes.splice(index, 1);
+            afficherPersonnes();
+            // Si on supprime pendant l'édition, on réinitialise le formulaire
+            if (indexEdition === index) {
+                document.getElementById("formInscription").reset();
+                indexEdition = null;
+                document.getElementById("btnInscrire").style.display = "inline";
+                document.getElementById("btnModifier").style.display = "none";
+            }
+        }
+    };
+
+    // Editer une personne
+    window.editerPersonne = function(index) {
+        const p = personnes[index];
+        document.getElementById("cin").value = p.cin;
+        document.getElementById("nomPrenom").value = p.nomPrenom;
+        document.getElementById("tel").value = p.tel;
+        document.getElementById("email").value = p.email;
+        document.getElementById("mdp").value = p.mdp;
+        document.getElementById("activite").value = p.activite;
+        indexEdition = index;
+        document.getElementById("btnInscrire").style.display = "none";
+        document.getElementById("btnModifier").style.display = "inline";
+    };
+
+    // Modifier une personne (bouton Modifier)
+    document.getElementById("btnModifier").onclick = function() {
+        // Déclenche la soumission du formulaire pour appliquer la modification
+        document.getElementById("formInscription").dispatchEvent(new Event("submit", {cancelable: true, bubbles: true}));
+    };
+
+    // Réinitialiser le formulaire et les boutons lors de l'annulation
+    document.getElementById("btnAnnuler").onclick = function() {
+        indexEdition = null;
+        document.getElementById("btnInscrire").style.display = "inline";
+        document.getElementById("btnModifier").style.display = "none";
+    };
+
+    // Initialiser l'affichage
+    afficherPersonnes();
+</script>
+</body>
+</html>

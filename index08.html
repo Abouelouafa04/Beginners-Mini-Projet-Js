@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+<input type="password" id="myInput" />
+<button id="btn" data-text="Show">Show</button>
+
+
+
+
+    <script>
+        // Setup variables
+var myInput = document.getElementById("myInput");
+var myButton = document.getElementById("btn");
+
+// Event 
+myButton.addEventListener("click", togglePassword);
+
+// Function
+function togglePassword() {
+    if (myButton.getAttribute('data-text') == "Show") {
+        myInput.setAttribute('type', 'text');
+        myButton.setAttribute('data-text', 'Hide');
+        myButton.innerHTML = "Hide";
+    } else {
+        myInput.setAttribute('type', 'password');
+        myButton.setAttribute('data-text', 'Show');
+        myButton.innerHTML = "Show";
+    }
+}
+
+
+
+/*
+document.getElementById("btn").addEventListener("click", function () {
+    const myInput = document.getElementById("myInput");
+    const isPassword = myInput.type === "password";
+    myInput.type = isPassword ? "text" : "password";
+    this.textContent = isPassword ? "Hide" : "Show";
+}); 
+*/
+    </script>
+</body>
+</html>

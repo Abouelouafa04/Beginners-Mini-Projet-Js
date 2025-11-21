@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription des Adhérents</title>
+    <style>
+      body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    padding: 30px;
+}
+h2 {
+    text-align: center;
+}
+form {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 370px;
+    margin: 0 auto;
+    box-shadow: 0 0 10px #bbb;
+}
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+input, select {
+    width: 180px;
+    margin-left: 10px;
+    padding: 4px;
+}
+button {
+    margin: 5px 5px 0 0;
+    padding: 7px 15px;
+    border-radius: 5px;
+    border: 1px solid #999;
+    background: #e0e0e0;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+button:hover {
+    background: #d0d0d0;
+}
+
+
+#listeMembres {
+    max-width: 700px;
+    margin: 0 auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: #fff;
+}
+th, td {
+    border: 1px solid #aaa;
+    padding: 7px;
+    text-align: center;
+}
+th {
+    background: #f0f0f0;
+}
+
+    </style>
+</head>
+<body>
+
+    <h2>Inscription des Adhérents</h2>
+
+    <form id="formAdherent">
+      
+        <label>Activité :
+            <select id="activite" required>
+                <option value="">--Choisir--</option>
+                <option value="Football">Football</option>
+                <option value="Basketball">Basketball</option>
+                <option value="Natation">Natation</option>
+                <option value="Tennis">Tennis</option>
+            </select>
+        </label><br>
+
+        <label>Date d'ouverture :
+            <input type="date" id="dateOuv" required>
+        </label><br>
+
+
+        <label>Durée de Participation :
+            <input type="number" id="duree" min="1" required> (jours)
+        </label><br>
+        
+        <label>CIN :
+            <input type="text" id="cin" required>
+        </label><br>
+
+        <label>Nom :
+            <input type="text" id="nom" required>
+        </label><br>
+
+        <label>Prénom :
+            <input type="text" id="prenom" required>
+        </label><br>
+
+        <label>Téléphone :
+            <input type="text" id="telephone" required>
+        </label><br><br>
+
+        <button type="button" id="ajouter">Ajouter Membre</button>
+        <button type="button" id="afficher">Afficher les Membres</button>
+        <br><br>
+
+        <button type="button" id="enregistrer">Enregistrer la Liste des Membres</button>
+    </form>
+
+    <div id="listeMembres" style="margin-top:20px;"></div>
+
+    <script>
+      let membres = [];
+
+// Ajouter un membre
+document.getElementById('ajouter').onclick = function() {
+    let activite = document.getElementById('activite').value;
+    let dateOuv = document.getElementById('dateOuv').value;
+    let duree = document.getElementById('duree').value;
+    let cin = document.getElementById('cin').value.trim();
+    let nom = document.getElementById('nom').value.trim();
+    let prenom = document.getElementById('prenom').value.trim();
+    let telephone = document.getElementById('telephone').value.trim();
+
+    if (!activite || !dateOuv || !duree || !cin || !nom || !prenom || !telephone) {
+        alert("Veuillez remplir tous les champs !");
+        return;
+    }
+
+    membres.push({ activite, dateOuv, duree, cin, nom, prenom, telephone });
+    document.getElementById('formAdherent').reset();
+    alert("Membre ajouté !");
+}
+
+
+
+// Creer le tableau et Afficher les membres 
+document.getElementById('afficher').onclick = function() {
+    let div = document.getElementById('listeMembres');
+
+    if (membres.length === 0) {
+        div.innerHTML = "<b>Aucun membre inscrit.</b>";
+        return;
+    }
+
+    let html = `<table>
+        <tr>
+            <th>Activité</th>
+            <th>Date d'ouverture</th>
+            <th>Durée</th>
+            <th>CIN</th>
+            <th>Nom</th>
+            <th>Prénom</th>
+            <th>Téléphone</th>
+        </tr>`;
+
+    membres.forEach(m => {
+        html += `<tr>
+            <td>${m.activite}</td>
+            <td>${m.date}</td>
+            <td>${m.duree}</td>
+            <td>${m.cin}</td>
+            <td>${m.nom}</td>
+            <td>${m.prenom}</td>
+            <td>${m.telephone}</td>
+        </tr>`;
+    });
+    html += "</table>";
+    div.innerHTML = html;
+}
+
+
+
+// Enregistrer la liste des membres dans un fichier texte
+document.getElementById('enregistrer').onclick = function() {
+    if (membres.length === 0) {
+        alert("Aucun membre à enregistrer !");
+        return;
+    }
+    let contenu = "Activité;Date d'ouverture;Durée;CIN;Nom;Prénom;Téléphone\n";
+    membres.forEach(m => {
+        contenu += `${m.activite};${m.dateOuv};${m.duree};${m.cin};${m.nom};${m.prenom};${m.telephone}\n`;
+    });
+    let blob = new Blob([contenu], { type: "text/plain" });
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "liste_membres.txt";
+    a.click();
+}
+
+    </script>
+</body>
+</html>

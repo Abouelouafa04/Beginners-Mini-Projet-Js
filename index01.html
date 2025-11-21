@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestion des Recettes</title>
+  <style>
+    body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #f4f4f4;
+  }
+  
+  input, select, textarea, button {
+    display: block;
+    margin-bottom: 10px;
+    padding: 8px;
+    width: 100%;
+    max-width: 400px;
+    border: 2px solid orange;
+    color: green;
+  }
+  
+  button {
+    background-color: green;
+    color: white;
+    border: none;
+    cursor: pointer;
+    max-width: 200px;
+  }
+  
+  table {
+    border-collapse: collapse;
+    margin-top: 20px;
+    width: 100%;
+  }
+  
+  th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+  }
+  
+  tr.salade {
+    background-color: #ccffcc;
+  }
+  
+  tr.plat {
+    background-color: #ffe0b3;
+  }
+  
+  tr.jus {
+    background-color: #ffffb3;
+  }
+  
+  tr.dessert {
+    background-color: #f3ccff;
+  }
+  
+  </style>
+</head>
+<body>
+
+  <h1>📋 Gestion des Recettes de Cuisine</h1>
+
+  <form id="recetteForm">
+    <label>Nom de la recette :</label>
+    <input type="text" id="nom" required>
+
+    <label>Photo(s) :</label>
+    <input type="file" id="photo" multiple accept="image/*">
+
+    <label>Catégorie :</label>
+    <select id="categorie" required>
+      <option value="">--Choisir--</option>
+      <option value="salade">Salade</option>
+      <option value="plat">Plat</option>
+      <option value="jus">Jus</option>
+      <option value="dessert">Dessert</option>
+    </select>
+
+    <label>Ingrédients (séparés par des virgules) :</label>
+    <input type="text" id="ingredients">
+
+    <button type="button" onclick="afficherIngredients()">Afficher les ingrédients</button>
+    <div id="listeIngredients"></div>
+
+    <label>Durée (minutes) :</label>
+    <input type="number" id="duree" min="1">
+
+    <label>Étapes de préparation :</label>
+    <input type="text" id="etape">
+    <button type="button" onclick="ajouterEtape()">Ajouter une étape</button>
+    <div id="listeEtapes"></div>
+
+    <button type="submit">Ajouter Recette</button>
+  </form>
+
+  <hr>
+
+  <h2>📜 Liste des Recettes</h2>
+  <button onclick="afficherToutesRecettes()">Toutes les recettes</button>
+  <button onclick="afficherRecettesLongues()">> 60 min</button>
+  <button onclick="afficherRecettesCourtes()">≤ 60 min</button>
+
+  <div id="tables-container"></div>
+
+  <script>
+    // Initialisation
+let recettes = JSON.parse(localStorage.getItem("recettes")) || [];
+let etapes = [];
+
+document.getElementById("recetteForm").addEventListener("submit", ajouterRecette);
+
+// Fonction pour ajouter une étape
+function ajouterEtape() {
+  const etape = document.getElementById("etape").value.trim();
+  if (etape !== "") {
+    etapes.push(etape);
+    afficherEtapes();
+    document.getElementById("etape").value = "";
+  }
+}
+
+// Afficher les étapes dans une <ol>
+function afficherEtapes() {
+  const liste = document.getElementById("listeEtapes");
+  liste.innerHTML = "<ol>" + etapes.map(e => `<li>${e}</li>`).join('') + "</ol>";
+}
+
+// Afficher les ingrédients dans une <ul>
+function afficherIngredients() {
+  const ingredients = document.getElementById("ingredients").value.split(",");
+  const ul = "<ul>" + ingredients.map(i => `<li>${i.trim()}</li>`).join('') + "</ul>";
+  document.getElementById("listeIngredients").innerHTML = ul;
+}
+
+// Ajouter une recette
+function ajouterRecette(e) {
+  e.preventDefault();
+
+  const nom = document.getElementById("nom").value;
+  const categorie = document.getElementById("categorie").value;
+  const duree = parseInt(document.getElementById("duree").value);
+  const ingredients = document.getElementById("ingredients").value.split(',').map(i => i.trim());
+  const photos = Array.from(document.getElementById("photo").files).map(file => URL.createObjectURL(file));
+
+  if (!nom || !categorie || !duree || ingredients.length === 0 || etapes.length === 0) {
+    alert("Veuillez remplir tous les champs !");
+    return;
+  }
+
+  const recette = {
+    id: Date.now(),
+    nom,
+    categorie,
+    duree,
+    ingredients,
+    photos,
+    etapes: [...etapes]
+  };
+
+  recettes.push(recette);
+  localStorage.setItem("recettes", JSON.stringify(recettes));
+  etapes = [];
+  document.getElementById("recetteForm").reset();
+  document.getElementById("listeIngredients").innerHTML = "";
+  document.getElementById("listeEtapes").innerHTML = "";
+  afficherToutesRecettes();
+}
+
+// Affichage général
+function afficherToutesRecettes() {
+  afficherRecettes(recettes, "Toutes les recettes");
+}
+
+function afficherRecettesLongues() {
+  const longues = recettes.filter(r => r.duree > 60);
+  afficherRecettes(longues, "Recettes > 60 minutes");
+}
+
+function afficherRecettesCourtes() {
+  const courtes = recettes.filter(r => r.duree <= 60);
+  afficherRecettes(courtes, "Recettes ≤ 60 minutes");
+}
+
+// Afficher les recettes dans une table
+function afficherRecettes(data, titre) {
+  const container = document.getElementById("tables-container");
+  if (data.length === 0) {
+    container.innerHTML = `<h3>${titre}</h3><p>Aucune recette trouvée.</p>`;
+    return;
+  }
+
+  let html = `<h3>${titre}</h3><table><thead>
+      <tr><th>Photo</th><th>Nom</th><th>Catégorie</th><th>Durée</th><th>Actions</th></tr>
+    </thead><tbody>`;
+
+  for (let recette of data) {
+    html += `<tr class="${recette.categorie}">
+      <td>${recette.photos.length ? `<img src="${recette.photos[0]}" width="60">` : ''}</td>
+      <td>${recette.nom}</td>
+      <td>${recette.categorie}</td>
+      <td>${recette.duree} min</td>
+      <td>
+        <button onclick="modifierRecette(${recette.id})">Modifier</button>
+        <button onclick="supprimerRecette(${recette.id})">Supprimer</button>
+      </td>
+    </tr>`;
+  }
+
+  html += "</tbody></table>";
+  container.innerHTML = html;
+}
+
+// Supprimer une recette
+function supprimerRecette(id) {
+  if (!confirm("Supprimer cette recette ?")) return;
+  recettes = recettes.filter(r => r.id !== id);
+  localStorage.setItem("recettes", JSON.stringify(recettes));
+  afficherToutesRecettes();
+}
+
+// Modifier une recette (rechargement dans le formulaire)
+function modifierRecette(id) {
+  const recette = recettes.find(r => r.id === id);
+  if (!recette) return;
+
+  document.getElementById("nom").value = recette.nom;
+  document.getElementById("categorie").value = recette.categorie;
+  document.getElementById("duree").value = recette.duree;
+  document.getElementById("ingredients").value = recette.ingredients.join(", ");
+  etapes = [...recette.etapes];
+  afficherEtapes();
+  afficherIngredients();
+
+  supprimerRecette(id); // Supprime temporairement pour réinsertion
+}
+
+// Initialisation de l'affichage
+window.onload = afficherToutesRecettes;
+
+  </script>
+</body>
+</html>

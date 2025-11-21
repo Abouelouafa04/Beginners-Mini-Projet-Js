@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+
+    <h1 class="header">My Favorite List</h1>
+    <input type="text" id="taskInput" placeholder="Add an item" />
+    <input type="color" id="taskColor">
+    <button onclick="addItem()">Add item</button>
+
+    <ul id="list">
+
+    </ul>
+
+    <script>
+        let element = document.querySelector("#taskInput");
+let taskList = document.querySelector("#list");
+let colorEle = document.querySelector("#taskColor")
+
+function addItem() {
+    taskList.innerHTML += '<li style="background:${colorEle.value}"> ${element.value} </li>'
+    element.value = "";
+}   
+    </script>
+    
+</body>
+</html>

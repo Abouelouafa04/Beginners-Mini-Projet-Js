@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Editer une facture</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #fff;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        form {
+            max-width: 500px;
+            margin: auto;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 6px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 8px 20px;
+            margin-right: 10px;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1565c0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+        th, td {
+            border: 1px solid #bbb;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #f2f2f2;
+        }
+        .actions button {
+            background: #fff;
+            color: #222;
+            border: 1px solid #888;
+            padding: 4px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .actions button:hover {
+            background: #eee;
+        }
+        .totals {
+            max-width: 350px;
+            margin-top: 15px;
+        }
+        .totals label {
+            width: 120px;
+            display: inline-block;
+            text-align: right;
+        }
+        .totals input {
+            width: 120px;
+            margin-left: 10px;
+            background: #f7f7f7;
+            border: 1px solid #ccc;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <h2>Editer une facture</h2>
+    <form id="formArticle" onsubmit="return false;">
+        
+        <label for="codeArticle">Code article:</label>
+        <input type="text" id="codeArticle" required>
+
+        <label for="libelle">Libellé:</label>
+        <input type="text" id="libelle" required>
+
+        <label for="quantite">Quantité:</label>
+        <input type="number" id="quantite" min="1" required>
+
+        <label for="prixUnitaire">Prix unitaire HT:</label>
+        <input type="number" id="prixUnitaire" min="0" required>
+
+        <label for="tva">Taux de TVA:</label>
+        <select id="tva">
+            <option value="20">20%</option>
+            <option value="14">14%</option>
+            <option value="10">10%</option>
+        </select>
+
+        <div style="margin-top:15px;">
+            <button type="button" onclick="ajouterArticle()">Ajouter</button>
+            <button type="button" onclick="calculerTotaux()">Calculer le total de la facture</button>
+        </div>
+    </form>
+
+    <table id="tableauFacture">
+        <thead>
+            <tr>
+                <th>Code article</th>
+                <th>Libellé</th>
+                <th>Quantité</th>
+                <th>Prix unitaire HT</th>
+                <th>Taux de TVA</th>
+                <th>Prix Total TTC</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Les articles ajoutés s'affichent ici -->
+        </tbody>
+    </table>
+
+    <div class="totals">
+        <label for="totalHT">Total HT :</label>
+        <input type="text" id="totalHT" disabled value="0.00 DH"><br><br>
+        <label for="totalTTC">Total TTC :</label>
+        <input type="text" id="totalTTC" disabled value="0.00 DH">
+    </div>
+
+    <script>
+        // Tableau pour stocker les articles
+        let articles = [];
+
+        // Fonction pour ajouter un article
+        function ajouterArticle() {
+            // Récupérer les valeurs du formulaire
+            let code = document.getElementById("codeArticle").value.trim();
+            let libelle = document.getElementById("libelle").value.trim();
+            let quantite = parseInt(document.getElementById("quantite").value);
+            let prixUnitaire = parseFloat(document.getElementById("prixUnitaire").value);
+            let tva = parseInt(document.getElementById("tva").value);
+
+            // Vérification simple
+            if (code === "" || libelle === "" || isNaN(quantite) || isNaN(prixUnitaire) || quantite <= 0 || prixUnitaire < 0) {
+                alert("Veuillez remplir correctement tous les champs !");
+                return;
+            }
+
+            // Calcul du prix TTC
+            let prixTTC = quantite * prixUnitaire * (1 + tva / 100);
+
+            // Ajouter l'article au tableau
+            articles.push({
+                code: code,
+                libelle: libelle,
+                quantite: quantite,
+                prixUnitaire: prixUnitaire,
+                tva: tva,
+                prixTTC: prixTTC
+            });
+
+            // Afficher le tableau
+            afficherTableau();
+
+            // Réinitialiser le formulaire
+            document.getElementById("formArticle").reset();
+
+            // Mettre à jour les totaux
+            calculerTotaux();
+        }
+
+
+
+        // Fonction pour afficher le tableau des articles
+        function afficherTableau() {
+            let tbody = document.getElementById("tableauFacture").getElementsByTagName("tbody")[0];
+            tbody.innerHTML = ""; 
+
+            for (let i = 0; i < articles.length; i++) {
+                let article = articles[i];
+                let ligne = document.createElement("tr");
+
+                ligne.innerHTML = `
+                    <td>${article.code}</td>
+                    <td>${article.libelle}</td>
+                    <td>${article.quantite}</td>
+                    <td>${article.prixUnitaire} DH</td>
+                    <td>${article.tva}%</td>
+                    <td>${article.prixTTC.toFixed(2)} DH</td>
+                    <td class="actions"><button onclick="supprimerArticle(${i})">Supprimer</button></td>
+                `;
+                tbody.appendChild(ligne);
+            }
+        }
+
+
+
+        // Fonction pour supprimer un article
+        function supprimerArticle(index) {
+            articles.splice(index, 1); // Enlever l'article du tableau
+            afficherTableau();
+            calculerTotaux();
+        }
+
+        // Fonction pour calculer les totaux
+        function calculerTotaux() {
+            let totalHT = 0;
+            let totalTTC = 0;
+
+            for (let article of articles) {
+                totalHT += article.quantite * article.prixUnitaire;
+                totalTTC += article.prixTTC;
+            }
+
+            document.getElementById("totalHT").value = totalHT.toFixed(2) + " DH";
+            document.getElementById("totalTTC").value = totalTTC.toFixed(2) + " DH";
+        }
+    </script>
+</body>
+</html>

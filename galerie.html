@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des œuvres</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fafbfc;
+      margin: 30px;
+    }
+    .container {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+      box-shadow: 0 2px 8px #eee;
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+    .form-row input, .form-row select {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .form-row label {
+      flex: 0.5;
+      align-self: center;
+    }
+    .actions {
+      margin: 10px 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .actions button, .actions input {
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid #bbb;
+      background: #f5f5f5;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .actions button:hover {
+      background: #e0e0e0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #bbb;
+      padding: 8px 6px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    .btn-supprimer {
+      background: #fff;
+      color: #d33;
+      border: 1px solid #d33;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 3px 8px;
+    }
+    .btn-supprimer:hover {
+      background: #fbeaea;
+    }
+    .red-link {
+      color: #d33;
+      text-decoration: none;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Formulaire de recherche -->
+  <div>
+    <div class="form-row">
+      <label for="code">Code:</label>
+      <input type="text" id="code" placeholder="">
+      <label for="artiste">Artiste:</label>
+      <input type="text" id="artiste" placeholder="">
+    </div>
+    <div class="form-row">
+      <label for="date">Date de création:</label>
+      <input type="date" id="date">
+      <label for="description">Description:</label>
+      <input type="text" id="description" placeholder="0 mots">
+      <label for="pays">Pays d'origine:</label>
+      <select id="pays">
+        <option value="">--</option>
+        <option value="http://gaieri...">http://gaieri...</option>
+        <option value="http://miguel...">http://miguel...</option>
+        <option value="http://aiko.jp/...">http://aiko.jp/...</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button onclick="allerPremier()">Premier</button>
+      <button onclick="allerPrecedent()">Précédent</button>
+      <button onclick="allerSuivant()">Suivant</button>
+      <button onclick="allerDernier()">Dernier</button>
+      <span>Filtrer par pays:</span>
+      <input type="text" id="filtrePays" placeholder="text" oninput="filtrerPays()">
+      <button onclick="afficherMasquer()">Afficher / Masquer</button>
+    </div>
+  </div>
+
+  <!-- Tableau des œuvres -->
+  <div id="zoneTable">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Titre</th>
+          <th>Artiste</th>
+          <th>Date de création</th>
+          <th>Pays d'origine</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="corpsTableau">
+        <!-- Les lignes seront générées par JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Données de base (modifiable)
+  let oeuvres = [
+    {
+      code: "O001",
+      titre: "Horizon perdu",
+      artiste: "Miguel Torres",
+      date: "2019-09-12",
+      pays: "http://gaieri..."
+    },
+    {
+      code: "O002",
+      titre: "Nuit rouge",
+      artiste: "Miguel Torres",
+      date: "2021-04-05",
+      pays: "http://miguel..."
+    },
+    {
+      code: "O003",
+      titre: "Silence",
+      artiste: "Alko Nakamura",
+      date: "2018-11-20",
+      pays: "http://aiko.jp/..."
+    }
+  ];
+
+  // Pagination
+  const pageTaille = 2; // nombre d'œuvres par page
+  let pageCourante = 1;
+  let oeuvresFiltrees = [...oeuvres];
+
+  // Fonction d'affichage du tableau
+  function afficherTableau() {
+    const tbody = document.getElementById("corpsTableau");
+    tbody.innerHTML = "";
+
+    // Pagination
+    const debut = (pageCourante - 1) * pageTaille;
+    const fin = Math.min(debut + pageTaille, oeuvresFiltrees.length);
+
+    for (let i = debut; i < fin; i++) {
+      const oeuvre = oeuvresFiltrees[i];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${oeuvre.code.replace(/^O/, "O")}</td>
+        <td>${oeuvre.titre}</td>
+        <td>${oeuvre.artiste}</td>
+        <td>${oeuvre.date}</td>
+        <td><a class="red-link" href="${oeuvre.pays}" target="_blank">${oeuvre.pays}</a></td>
+        <td><button class="btn-supprimer" onclick="supprimerOeuvre(${i})">Supprimer</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Pagination : Aller à la première page
+  function allerPremier() {
+    pageCourante = 1;
+    afficherTableau();
+  }
+  // Aller à la page précédente
+  function allerPrecedent() {
+    if (pageCourante > 1) {
+      pageCourante--;
+      afficherTableau();
+    }
+  }
+  // Aller à la page suivante
+  function allerSuivant() {
+    if (pageCourante < Math.ceil(oeuvresFiltrees.length / pageTaille)) {
+      pageCourante++;
+      afficherTableau();
+    }
+  }
+  // Aller à la dernière page
+  function allerDernier() {
+    pageCourante = Math.ceil(oeuvresFiltrees.length / pageTaille);
+    afficherTableau();
+  }
+
+  // Filtrer par pays d'origine (input)
+  function filtrerPays() {
+    const filtre = document.getElementById("filtrePays").value.toLowerCase();
+    oeuvresFiltrees = oeuvres.filter(oeuvre => oeuvre.pays.toLowerCase().includes(filtre));
+    pageCourante = 1;
+    afficherTableau();
+  }
+
+  // Supprimer une œuvre
+  function supprimerOeuvre(index) {
+    if (confirm("Voulez-vous vraiment supprimer cette œuvre ?")) {
+      // Trouver l'index réel dans le tableau original
+      const oeuvreASupprimer = oeuvresFiltrees[index];
+      oeuvres = oeuvres.filter(o => o !== oeuvreASupprimer);
+      oeuvresFiltrees = oeuvresFiltrees.filter((_, i) => i !== index);
+      if ((pageCourante-1)*pageTaille >= oeuvresFiltrees.length && pageCourante > 1) {
+        pageCourante--;
+      }
+      afficherTableau();
+    }
+  }
+
+  // Afficher/masquer la table
+  function afficherMasquer() {
+    const zone = document.getElementById("zoneTable");
+    zone.classList.toggle("hidden");
+  }
+
+  // Initialisation
+  afficherTableau();
+
+</script>
+</body>
+</html>
